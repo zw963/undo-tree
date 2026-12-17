@@ -2108,12 +2108,16 @@ which is defined in the `warnings' library.\n")
 		 (cdr elt)))))
     (and ntime
 	 (or (null mtime)
-	     ;; high-precision timestamps
-	     (if (listp (cdr ntime))
-		 (equal ntime mtime)
-	       ;; old-style timestamps
+	     (cond
+	      ;; Emacs 27+ can compare both lists and (TICKS . HZ) timestamps.
+	      ((fboundp 'time-equal-p) (time-equal-p ntime mtime))
+	      ;; Retain the original comparison for older Emacs versions.
+	      ((listp (cdr ntime))
+	       (equal ntime mtime))
+	      ;; old-style timestamps
+	      (t
 	       (and (= (car ntime) (car mtime))
-		    (= (cdr ntime) (cadr mtime))))))))
+		    (= (cdr ntime) (cadr mtime)))))))))
 
 
 
